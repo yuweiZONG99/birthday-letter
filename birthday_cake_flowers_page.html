@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Wang Qiran</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255,255,255,.08), transparent 24%),
+        radial-gradient(circle at 80% 18%, rgba(255,214,140,.08), transparent 28%),
+        linear-gradient(135deg, #0f172a 0%, #172033 45%, #0b1220 100%);
+      overflow: hidden;
+      color: #e5dccf;
+    }
+    .sky, .rain, .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: rgba(255,245,220,.85);
+      animation: twinkle 2.8s infinite ease-in-out;
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: .25; transform: scale(.8); }
+      50% { opacity: 1; transform: scale(1.4); }
+    }
+    .drop {
+      position: absolute;
+      top: -80px;
+      width: 1px;
+      height: 54px;
+      background: linear-gradient(transparent, rgba(180,205,255,.45));
+      animation: rain 1.35s linear infinite;
+    }
+    @keyframes rain {
+      to { transform: translateY(115vh); }
+    }
+    .page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      position: relative;
+      z-index: 2;
+    }
+    .card {
+      width: min(980px, 100%);
+      min-height: 680px;
+      border-radius: 38px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .hint {
+      position: absolute;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #d9c6a2;
+      font-size: 15px;
+      opacity: .76;
+      z-index: 8;
+      text-align: center;
+    }
+    .music-tip {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      color: #f6eddc;
+      background: rgba(15,23,42,.62);
+      border: 1px solid rgba(212,175,115,.35);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      opacity: 0;
+      transition: opacity .4s ease;
+      backdrop-filter: blur(8px);
+    }
+    .music-tip.show { opacity: 1; }
+    .envelope-wrap {
+      position: relative;
+      width: min(560px, 86vw);
+      height: 360px;
+      cursor: pointer;
+      perspective: 1200px;
+      z-index: 5;
+      transition: transform .7s ease, opacity .7s ease;
+    }
+    .envelope-wrap:hover { transform: translateY(-6px); }
+    .envelope { position: absolute; inset: 0; filter: drop-shadow(0 28px 45px rgba(0, 0, 0, .34)); }
+    .back {
+      position: absolute;
+      inset: 72px 0 0;
+      background: #c9a46a;
+      border-radius: 0 0 24px 24px;
+      border: 2px solid rgba(255,255,255,.24);
+    }
+    .flap {
+      position: absolute;
+      left: 0;
+      top: 72px;
+      width: 100%;
+      height: 190px;
+      background: #b68a52;
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      transform-origin: top;
+      transition: transform 1s cubic-bezier(.2,.8,.2,1);
+      z-index: 4;
+      border-radius: 18px;
+    }
+    .front-left,.front-right {
+      position: absolute;
+      bottom: 0;
+      width: 50%;
+      height: 288px;
+      background: #d4b07a;
+      z-index: 5;
+    }
+    .front-left { left: 0; clip-path: polygon(0 0, 100% 50%, 0 100%); border-radius: 0 0 0 24px; }
+    .front-right { right: 0; clip-path: polygon(100% 0, 0 50%, 100% 100%); border-radius: 0 0 24px 0; }
+    .front-bottom {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 220px;
+      background: #c9a46a;
+      clip-path: polygon(0 100%, 50% 0, 100% 100%);
+      z-index: 6;
+      border-radius: 0 0 24px 24px;
+    }
+    .seal {
+      position: absolute;
+      left: 50%;
+      top: 210px;
+      transform: translateX(-50%);
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #d4af73 0%, #8b6a3f 100%);
+      z-index: 8;
+      display: grid;
+      place-items: center;
+      color: #fff8ed;
+      font-size: 30px;
+      box-shadow: 0 10px 26px rgba(0,0,0,.28);
+      transition: transform .5s ease, opacity .5s ease;
+    }
+    .cover-title {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 132px;
+      text-align: center;
+      z-index: 9;
+      color: #fff2d9;
+      font-weight: 800;
+      font-size: clamp(26px, 5vw, 44px);
+      letter-spacing: 2px;
+      text-shadow: 0 4px 20px rgba(0,0,0,.35);
+      pointer-events: none;
+    }
+    .letter {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(690px, 88vw);
+      max-height: min(780px, 84vh);
+      overflow: auto;
+      transform: translate(-50%, -28%) scale(.55) rotateX(72deg);
+      transform-origin: top center;
+      opacity: 0;
+      z-index: 3;
+      background:
+        linear-gradient(rgba(255,255,255,.0) 31px, rgba(168,132,82,.18) 32px),
+        #f6eddc;
+      background-size: 100% 32px;
+      border-radius: 28px;
+      padding: 34px 38px 30px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .32);
+      border: 1px solid rgba(255,255,255,.52);
+      transition: transform 1.25s cubic-bezier(.2,.8,.2,1), opacity .9s ease;
+    }
+    .handwriting {
+      white-space: pre-wrap;
+      text-align: left;
+      line-height: 1.82;
+      min-height: 310px;
+      font-size: clamp(17px, 2.5vw, 23px);
+      color: #2e2a24;
+      font-family: "Segoe Print", "Comic Sans MS", "华文行楷", "STXingkai", "KaiTi", cursive;
+      transform: rotate(-.35deg);
+    }
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: #2e2a24;
+      margin-left: 2px;
+      animation: blink .8s infinite;
+      vertical-align: -2px;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    .signature {
+      margin-top: 14px;
+      text-align: right;
+      color: #7b5a33;
+      font-family: "Segoe Print", "Comic Sans MS", "华文行楷", cursive;
+      font-size: 22px;
+      opacity: 0;
+      transition: opacity .8s ease;
+    }
+    .signature.show { opacity: 1; }
+    .open .flap { transform: rotateX(180deg); }
+    .open .seal,.open .cover-title,.open .hint { opacity: 0; transform: translateX(-50%) scale(.5); pointer-events: none; }
+    .open .envelope-wrap { transform: translateY(120px) scale(.88); opacity: .22; pointer-events: none; }
+    .open .letter { opacity: 1; transform: translate(-50%, -50%) scale(1) rotateX(0deg); z-index: 10; }
+    .decor { position: absolute; inset: 0; pointer-events: none; }
+    .cake-scene {
+      position: absolute;
+      right: clamp(10px, 6vw, 76px);
+      bottom: 32px;
+      width: 150px;
+      height: 150px;
+      opacity: 0;
+      transform: translateY(28px) scale(.72);
+      transition: opacity .8s ease .8s, transform .8s ease .8s;
+      z-index: 11;
+    }
+    .open .cake-scene { opacity: 1; transform: translateY(0) scale(1); }
+    .cake-base { position: absolute; left: 18px; bottom: 18px; width: 112px; height: 58px; border-radius: 16px 16px 10px 10px; background: #c69c6d; box-shadow: 0 12px 24px rgba(0,0,0,.24); }
+    .cake-top { position: absolute; left: 30px; bottom: 68px; width: 88px; height: 38px; border-radius: 14px 14px 8px 8px; background: #f2d49b; }
+    .candle { position: absolute; left: 68px; bottom: 104px; width: 10px; height: 40px; border-radius: 5px; background: repeating-linear-gradient(45deg, #6b7280 0 7px, #f6eddc 7px 14px); }
+    .flame { position: absolute; left: 50%; top: -24px; transform: translateX(-50%); width: 18px; height: 24px; border-radius: 50% 50% 45% 45%; background: radial-gradient(circle at 50% 70%, #fff3bf 0 25%, #f59f00 55%, #e67700 100%); animation: flicker .9s infinite alternate ease-in-out; }
+    @keyframes flicker { from { transform: translateX(-50%) scale(.95) rotate(-4deg); } to { transform: translateX(-50%) scale(1.15) rotate(5deg); } }
+    .whisky {
+      position: absolute;
+      left: clamp(8px, 6vw, 76px);
+      bottom: 54px;
+      font-size: clamp(54px, 8vw, 94px);
+      animation: float 4.7s ease-in-out infinite .4s;
+      z-index: 1;
+      opacity: .78;
+    }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-14px) rotate(2deg); } }
+    .heart,.confetti { position: absolute; pointer-events: none; }
+    .heart { color: rgba(255,220,160,0.35); animation: rise 7s linear infinite; font-size: 24px; }
+    @keyframes rise { from { transform: translateY(65vh) scale(.7); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(-70vh) scale(1.3); opacity: 0; } }
+    .confetti { width: 10px; height: 16px; background: #d4af73; top: -30px; animation: fall 4.5s linear infinite; border-radius: 3px; z-index: 20; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+    @media (max-width: 640px) {
+      .page { padding: 14px; align-items: flex-start; padding-top: 62px; }
+      .card { min-height: calc(100vh - 76px); border-radius: 24px; }
+      .envelope-wrap { width: 86vw; height: 280px; margin-top: 40px; }
+      .back { inset: 56px 0 0; }
+      .flap { top: 56px; height: 150px; }
+      .front-left,.front-right { height: 224px; }
+      .front-bottom { height: 170px; }
+      .seal { top: 162px; width: 58px; height: 58px; font-size: 24px; }
+      .cover-title { top: 104px; }
+      .letter { width: 92vw; max-height: 78vh; padding: 26px 22px 24px; border-radius: 22px; }
+      .handwriting { line-height: 1.75; min-height: 360px; font-size: 18px; }
+      .cake-scene { right: 2px; bottom: 4px; transform: scale(.72); opacity: .72; }
+      .whisky { left: 0; bottom: 14px; opacity: .36; }
+      .hint { bottom: 18px; width: 90%; }
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgm" loop preload="auto">
+    <!-- 把 music.mp3 放到 index.html 同级目录即可播放，也可以把 src 换成在线音乐链接 -->
+    <source src="music.mp3" type="audio/mpeg" />
+  </audio>
+  <div class="stars" id="stars"></div>
+  <div class="rain" id="rain"></div>
+  <div class="music-tip" id="musicTip">若音乐没有响，请再点一下页面 🎵</div>
+
+  <main class="page" id="page">
+    <section class="card" id="card">
+      <div class="decor">
+        <div class="whisky">🥃</div>
+        <div class="cake-scene">
+          <div class="cake-base"></div>
+          <div class="cake-top"></div>
+          <div class="candle"><div class="flame"></div></div>
+        </div>
+      </div>
+
+      <div class="envelope-wrap" id="envelope" aria-label="点击打开生日信封">
+        <div class="envelope">
+          <div class="back"></div>
+          <div class="flap"></div>
+          <div class="front-left"></div>
+          <div class="front-right"></div>
+          <div class="front-bottom"></div>
+          <div class="seal">★</div>
+          <div class="cover-title">To 王祈然</div>
+        </div>
+      </div>
+
+      <article class="letter">
+        <div class="handwriting"><span id="typedText"></span><span class="cursor" id="cursor"></span></div>
+        <div class="signature" id="signature">— vivi</div>
+      </article>
+
+      <div class="hint">点击信封打开生日祝福 ✨</div>
+    </section>
+  </main>
+
+  <script>
+    const text = `生日快乐呀王祈然🎉又老一岁呢哈哈
+虽然不能跟你一起切蛋糕吹蜡烛，但好在我们活在互联网时代，e-cake 也是 cake！在 5 月 22 号的时候我还准备了手写信呢，想随礼物寄出，不过既然周末见面了好像就不需要了呢，真是打乱了我的计划安排呀。不过这个酒寄寄也麻烦呢，我怕物流给它磕了，还是当面送出的好，还给我省了一笔快递费呢hh。
+那，希望有机会以后可以一起切蛋糕吹蜡烛吧🥳`;
+
+    const card = document.getElementById('card');
+    const envelope = document.getElementById('envelope');
+    const typedText = document.getElementById('typedText');
+    const cursor = document.getElementById('cursor');
+    const signature = document.getElementById('signature');
+    const bgm = document.getElementById('bgm');
+    const musicTip = document.getElementById('musicTip');
+    let opened = false;
+    let typingStarted = false;
+
+    function tryPlayMusic() {
+      bgm.volume = 0.42;
+      const playPromise = bgm.play();
+      if (playPromise) {
+        playPromise.catch(() => {
+          musicTip.classList.add('show');
+          setTimeout(() => musicTip.classList.remove('show'), 3200);
+        });
+      }
+    }
+
+    envelope.addEventListener('click', () => openLetter());
+    document.body.addEventListener('click', () => tryPlayMusic());
+
+    function openLetter() {
+      if (opened) return;
+      opened = true;
+      card.classList.add('open');
+      tryPlayMusic();
+      celebrate(70);
+      setTimeout(typeWriter, 980);
+    }
+
+    function typeWriter() {
+      if (typingStarted) return;
+      typingStarted = true;
+      let i = 0;
+      const timer = setInterval(() => {
+        typedText.textContent += text[i];
+        i++;
+        if (i >= text.length) {
+          clearInterval(timer);
+          cursor.style.display = 'none';
+          signature.classList.add('show');
+          celebrate(38);
+        }
+      }, 62);
+    }
+
+    function createStars() {
+      const stars = document.getElementById('stars');
+      for (let i = 0; i < 96; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        s.style.left = Math.random() * 100 + 'vw';
+        s.style.top = Math.random() * 100 + 'vh';
+        s.style.animationDelay = Math.random() * 3 + 's';
+        stars.appendChild(s);
+      }
+    }
+
+    function createRain() {
+      const rain = document.getElementById('rain');
+      for (let i = 0; i < 58; i++) {
+        const d = document.createElement('div');
+        d.className = 'drop';
+        d.style.left = Math.random() * 100 + 'vw';
+        d.style.animationDelay = Math.random() * 2 + 's';
+        d.style.animationDuration = 0.9 + Math.random() * 1.1 + 's';
+        d.style.opacity = 0.2 + Math.random() * 0.45;
+        rain.appendChild(d);
+      }
+    }
+
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      heart.textContent = Math.random() > 0.5 ? '★' : '✦';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.animationDelay = Math.random() * 5 + 's';
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 7600);
+    }
+
+    function celebrate(count = 36) {
+      for (let i = 0; i < count; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.background = ['#d4af73','#f2d49b','#8fb8ff','#9a8cff','#c8b18b'][Math.floor(Math.random()*5)];
+        c.style.animationDelay = Math.random() * 0.8 + 's';
+        c.style.animationDuration = 2.8 + Math.random() * 2.2 + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 5600);
+      }
+    }
+
+    createStars();
+    createRain();
+    setInterval(createHeart, 900);
+  </script>
+</body>
+</html>
